@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>BaiTap11_Polyline</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="leaflet/leaflet.js"></script>
+</head>
+<body>
+    <div id="left"></div>
+    <div id="map"></div>
+    <div id="right"></div>
+
+    <script>
+        var map = new L.map('map', { center: [10.0279603, 105.7664918], zoom: 12 });
+        map.addLayer(new L.TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+        }));
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                var latitude = position.coords.latitude;
+                var longitude = position.coords.longitude;
+                L.circle([latitude, longitude], {
+                    radius: 100,
+                    color: 'blue',
+                    fillColor: '#30f',
+                    fillOpacity: 0.4
+                }).addTo(map);
+                map.setView([latitude, longitude], 15);
+            });
+        }
+
+        var polyline = null;
+
+        map.on('click', function (e) {
+            if (!polyline) {
+                polyline = L.polyline([e.latlng], { color: 'red', weight: 4 }).addTo(map);
+            } else {
+                polyline.addLatLng(e.latlng);
+            }
+        });
+    </script>
+</body>
+</html>

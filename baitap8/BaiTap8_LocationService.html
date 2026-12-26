@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>BaiTap8_LocationService</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css">
+    <link rel="stylesheet" href="geocoder/Control.Geocoder.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="leaflet/leaflet.js"></script>
+    <script src="geocoder/Control.Geocoder.js"></script>
+</head>
+<body>
+    <div id="left"></div>
+    <div id="map"></div>
+    <div id="right"></div>
+
+    <script>
+        var mapOptions = {
+            center: [10.0279603, 105.7664918],
+            zoom: 10
+        };
+        var map = new L.map('map', mapOptions);
+
+        var layer = new L.TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+        });
+        map.addLayer(layer);
+
+        var geocoder = L.Control.Geocoder.nominatim();
+        var control = L.Control.geocoder({
+            geocoder: geocoder
+        }).addTo(map);
+    </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<html>
+  <head>
+    <title>Bài tập 1</title>
+    <link rel="stylesheet" type="text/css" href="style.css" />
+  </head>
+  <body>
+    <div id="left">
+      <!-- Left content -->
+    </div>
+    <div id="map">
+      <!-- Map content -->
+    </div>
+    <div id="right">
+      <!-- Right content -->
+    </div>
+    <script>
+      var mapOptions = {
+        center: [10.0279603, 105.7664918],
+        zoom: 10,
+      };
+      var map = new L.map("map", mapOptions);
+      var layer = new L.TileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          maxZoom: 19,
+          attribution:
+            '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+        },
+      );
+      map.addLayer(layer);
+    </script>
+  </body>
+</html>

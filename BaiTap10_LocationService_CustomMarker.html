@@ -1,0 +1,65 @@
+﻿<html>
+	<head>
+		<title>Bài tập 10 - Location service - Custom Marker</title>
+		
+		
+		<link rel="stylesheet" href="css/leaflet.css"/>
+		<link rel="stylesheet" href="css/bt1.css">
+		<link rel="stylesheet" href="css/Control.Geocoder.css" />
+		
+		<script src="script/leaflet.js"></script>
+		<script src="script/Control.Geocoder.js"></script>
+		
+	</head>
+	<body>
+		<div id = "left"></div>
+		<div id = "map"></div>
+		<div id = "right"></div>
+		<script>
+				var geocoder;
+				var customIcon = L.icon({
+    					iconUrl: 'css/images/icons/marker.png',
+    					shadowUrl: '',
+				    	iconSize:     [56, 56], // size of the icon
+    					shadowSize:   [56, 56], // size of the shadow
+    					iconAnchor:   [28, 28], // point of the icon which will correspond to marker's location
+    					shadowAnchor: [0, 0],  // the same for the shadow
+    					popupAnchor:  [-3, -16] // point from which the popup should open relative to the iconAnchor
+					});
+				
+				function mapOnMarkgeocode(e){
+					var bbox = e.geocode.bbox;
+					var center = e.geocode.center;
+        			var customIcon = L.icon({
+    					iconUrl: 'css/images/icons/marker.png',
+    					shadowUrl: '',
+				    	iconSize:     [56, 56], // size of the icon
+    					shadowSize:   [56, 56], // size of the shadow
+    					iconAnchor:   [28, 28], // point of the icon which will correspond to marker's location
+    					shadowAnchor: [0, 0],  // the same for the shadow
+    					popupAnchor:  [-3, -16] // point from which the popup should open relative to the iconAnchor
+					});
+					var markerc = new L.marker(center, {icon: customIcon});
+					var customPopup = e.geocode.html;
+					markerc.bindPopup(customPopup);
+					markerc.addTo(map);
+					map.panTo(center);
+				}
+				var latitude = 10.0178256, longitude = 105.7417282;
+      			var mapOptions = {
+					center: [latitude,longitude],
+					zoom: 17
+				};
+				var map = new L.map("map", mapOptions);
+				var layer = new L.TileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',{
+									maxZoom: 20,
+									subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+							});
+				map.addLayer(layer);
+				
+				geocoder = L.Control.Geocoder.nominatim();
+				var control = L.Control.geocoder({defaultMarkGeocode: false,geocoder: geocoder}).addTo(map);
+				control.on('markgeocode', mapOnMarkgeocode);		
+		</script>
+	</body>
+</html>		

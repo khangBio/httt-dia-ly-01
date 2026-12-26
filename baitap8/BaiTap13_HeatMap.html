@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>BaiTap13_HeatMap</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="leaflet/leaflet.js"></script>
+    <script src="leaflet/leaflet-heat.js"></script>
+</head>
+<body>
+    <div id="left"></div>
+    <div id="map"></div>
+
+    <script>
+        // 1. Khởi tạo bản đồ nền Google Maps tại trung tâm TP. Mỹ Tho
+        var mapOptions = {
+            center: [10.3615, 106.3575],
+            zoom: 15
+        };
+        var map = new L.map('map', mapOptions);
+
+        var layer = new L.TileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+            attribution: '&copy; Google Maps'
+        });
+        map.addLayer(layer);
+
+        // 2. Danh sách các trường học tại TP. Mỹ Tho, Tiền Giang
+        var schools = [
+            { name: "THPT Nguyễn Đình Chiểu",  lat: 10.35902, lng: 106.36566, address: "08 Hùng Vương, P.1, TP. Mỹ Tho" },
+            { name: "THCS Xuân Diệu",          lat: 10.35866, lng: 106.36351, address: "03 Hùng Vương, P.1, TP. Mỹ Tho" },
+            { name: "THCS Lê Ngọc Hân",        lat: 10.35932, lng: 106.36328, address: "02 Ngô Quyền, P.1, TP. Mỹ Tho" },
+            { name: "Tiểu học Thủ Khoa Huân",  lat: 10.35854, lng: 106.36217, address: "54 Nam Kỳ Khởi Nghĩa, P.1, TP. Mỹ Tho" },
+            { name: "Tiểu học Nguyễn Trãi",    lat: 10.36197, lng: 106.36397, address: "11 Hùng Vương, P.7, TP. Mỹ Tho" },
+            { name: "Đại học Tiền Giang",      lat: 10.36567, lng: 106.35773, address: "119 Ấp Bắc, P.5, TP. Mỹ Tho" },
+            { name: "Tiểu học Thiên Hộ Dương", lat: 10.36601, lng: 106.35524, address: "Phường 5, TP. Mỹ Tho" },
+            { name: "THPT Ấp Bắc",             lat: 10.37147, lng: 106.34932, address: "555 Ấp Bắc, P.5, TP. Mỹ Tho" },
+            { name: "THPT Chuyên Tiền Giang",  lat: 10.35331, lng: 106.33329, address: "Ấp Bình Tạo, xã Trung An, TP. Mỹ Tho" },
+            { name: "Công viên PM Mekong",  lat: 10.356199231196136, lng: 106.40205692095967, address: "Phong Thuận, Tân Mỹ Chánh, Mỹ Tho" }
+        ];
+        // 3. Tạo mảng tọa độ [lat, lng] cho HeatMap dạng mật độ (Density - Slide 50)
+        var points = schools.map(function (s) {
+            return [s.lat, s.lng];
+        });
+
+        var heat = L.heatLayer(points, {
+            radius: 28,   // Bán kính tỏa nhiệt của mỗi điểm (px)
+            blur: 16,     // Độ mờ chuyển màu
+            maxZoom: 16   // Mức zoom đạt cường độ màu nóng tối đa
+        }).addTo(map);
+
+        // Căn khung nhìn vừa vặn toàn bộ các trường học ở Mỹ Tho
+        map.fitBounds(points, { padding: [50, 50] });
+
+        // 4. Tạo lớp nhãn tên trường (dùng circleMarker trong suốt + Tooltip)
+        var labelLayer = L.layerGroup().addTo(map);
+
+        function renderLabels(isPermanent) {
+            labelLayer.clearLayers();
+
+            schools.forEach(function (s) {
+                var hitPoint = L.circleMarker([s.lat, s.lng], {
+                    radius: 16,
+                    opacity: 0,
+                    fillOpacity: 0
+                });
+
+                hitPoint.bindTooltip(s.name, {
+                    permanent: isPermanent, // true = luôn hiện (Slide 51), false = hover mới hiện (Slide 52)
+                    direction: 'top',
+                    offset: [0, -14]
+                });
+
+                hitPoint.bindPopup(
+                    "<b>" + s.name + "</b><br>" +
+                    "Địa chỉ: " + s.address + "<br>" +
+                    "Tọa độ: " + s.lat.toFixed(5) + ", " + s.lng.toFixed(5)
+                );
+
+                hitPoint.addTo(labelLayer);
+            });
+        }
+
+        // Hiển thị mặc định giống Slide 51 (bỏ tick checkbox ở khung trái sẽ giống Slide 52)
+        renderLabels(true);
+
+        // 5. Đưa danh sách trường sang khung trái để bấm chọn nhanh
+        var listEl = document.getElementById('schoolList');
+        schools.forEach(function (s) {
+            var li = document.createElement('li');
+            li.textContent = s.name;
+            li.onclick = function () {
+                map.setView([s.lat, s.lng], 17);
+            };
+            listEl.appendChild(li);
+        });
+    </script>
+</body>
+</html>
